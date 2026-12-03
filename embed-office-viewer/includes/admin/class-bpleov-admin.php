@@ -31,8 +31,8 @@ class BPLEOV_Admin {
 
         }
 
-        // Dashboard Script and Style
-        if ( $hook === "officeviewer_page_eov-dashboard" ) { 
+        // Dashboard Script and Style (the dashboard and the Black Friday page, eov-dashboard-deal)
+        if ( false !== strpos( $hook, 'officeviewer_page_eov-dashboard' ) ) {
             $asset_file = include BPLEOV_PLUGIN_PATH . 'build/admin-dashboard.asset.php';
             wp_enqueue_script( 'ovp-dashboard-js', BPLEOV_PLUGIN_DIR . 'build/admin-dashboard.js', array_merge( $asset_file['dependencies'], ['wp-util'] ), BPLEOV_VERSION, true );
             wp_enqueue_style( 'ovp-dashboard-css', BPLEOV_PLUGIN_DIR . 'build/admin-dashboard.css', [], BPLEOV_VERSION );

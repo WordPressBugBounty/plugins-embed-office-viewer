@@ -8,8 +8,6 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
 
     class BPLEOV_PromoBanner {
         const DISMISSED_KEY   = 'bpleov_promo_banner_dismissed_v5';
-        const EXPIRATION_DATE = '2026-12-05 23:59:59';
-        const COUPON_URL      = 'https://bplugins.com/products/document-viewer/pricing/?utm_source=admin&utm_medium=dashboard&utm_campaign=bfcm2026';
         private static $rendered = false;
 
         public function __construct() {
@@ -36,6 +34,11 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
 
             if ( isset( $_GET['bpleov_show_banner'] ) ) {
                 return true;
+            }
+
+            // The sale page itself needs no banner pointing at it
+            if ( isset( $_GET['page'] ) && Deal::SLUG === sanitize_key( $_GET['page'] ) ) {
+                return false;
             }
             
             if ( 'index.php' === $pagenow ) {
@@ -82,15 +85,6 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
         }
 
         /**
-         * Check if current date is past December 5, 2026
-         */
-        private function is_expired(): bool {
-            $expiry_timestamp = strtotime( self::EXPIRATION_DATE );
-            $current_time     = time();
-            return ( $current_time > $expiry_timestamp );
-        }
-
-        /**
          * Check if current user has permanently dismissed the banner
          */
         private function is_dismissed(): bool {
@@ -108,7 +102,8 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
                 return true;
             }
             
-            if ( $this->is_expired() ) {
+            // Sale over, or the site is on Pro
+            if ( ! Deal::isActive() ) {
                 return true;
             }
             if ( $this->is_dismissed() ) {
@@ -384,7 +379,7 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
 
             self::$rendered = true;
 
-            $coupon_url = esc_url( self::COUPON_URL );
+            $deal_url   = esc_url( Deal::url() );
             $icon_url   = esc_url(BPLEOV_PLUGIN_DIR . 'assets/icon.svg');
             ?>
             <!-- Document Viewer Promo Banner (Standalone container, immune to .notice suppression) -->
@@ -401,9 +396,15 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
                     <div class="bpleov-text-stack">
                         <div class="bpleov-headline">
                             <span><?php esc_html_e( "Document Viewer's Biggest Black Friday Sale is Live!", 'embed-office-viewer' ); ?></span>
-                            <span class="bpleov-discount-chip"><?php esc_html_e( 'Save 45%', 'embed-office-viewer' ); ?></span>
+                            <span class="bpleov-discount-chip"><?php
+                                /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                                echo esc_html( sprintf( __( 'Save %s', 'embed-office-viewer' ), Deal::offText() ) );
+                            ?></span>
                         </div>
-                        <p style="margin-top: 0;">Get flat 45% OFF and unlock cloud intrigation, protection, and customization features at our biggest sale of the year!</p> 
+                        <p style="margin-top: 0;"><?php
+                            /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                            echo esc_html( sprintf( __( 'Get %s OFF and unlock cloud intrigation, protection, and customization features at our biggest sale of the year!', 'embed-office-viewer' ), Deal::offText() ) );
+                        ?></p>
                         <div class="bpleov-feature-chips">
                                   <span><strong class="check-icon">✓</strong> <?php esc_html_e('Cloud Intrigation', 'embed-office-viewer'); ?></span>
                                   <span><strong class="check-icon">✓</strong> <?php esc_html_e('Custom PDF Viewer', 'embed-office-viewer'); ?></span>
@@ -413,7 +414,7 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
                     </div>
 
                     <!-- CTA Button -->
-                    <a href="<?php echo $coupon_url; ?>" target="_blank" rel="noopener noreferrer" class="bpleov-btn-cta">
+                    <a href="<?php echo $deal_url; ?>" class="bpleov-btn-cta">
                         <?php esc_html_e( 'Grab The Deal Now →', 'embed-office-viewer' ); ?>
                     </a>
                 </div>
@@ -434,17 +435,20 @@ if ( ! class_exists( __NAMESPACE__ . '\BPLEOV_PromoBanner' ) ) {
         /*  Plugin Action Links on plugins.php                                */
         /* ------------------------------------------------------------------ */
         public function add_plugin_action_link( array $actions ): array {
-            if ( $this->is_expired() ) {
+            if ( ! Deal::isActive() ) {
                 return $actions;
             }
 
-            $offer_link = sprintf(
-                '<a href="%s" target="_blank" rel="noopener noreferrer" style="color: #ff7a00; font-weight: 700;">%s</a>',
-                esc_url( self::COUPON_URL ),
-                esc_html__( 'Biggest Black Friday Sale - Save 45%', 'embed-office-viewer' )
+            $actions['bfcm-deal'] = sprintf(
+                '<a href="%s" style="%s">%s</a>',
+                esc_url( Deal::url() ),
+                'color: #dc2626; font-weight: 700;',
+                esc_html( sprintf(
+                    /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                    __( 'Get Pro Now and Save %s in this BFCM!', 'embed-office-viewer' ),
+                    Deal::offText()
+                ) )
             );
-
-            $actions['special_offer'] = $offer_link;
 
             return $actions;
         }

@@ -3,7 +3,7 @@ Contributors: bplugins,shehabulislam, taninrahman, freemius
 Tags: Embed document, easy document embedder, pdf embedder, document viewer
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 2.4.3
+Stable tag: 2.4.4
 Requires PHP: 7.4
 Donate link: https://www.buymeacoffee.com/abuhayat
 License: GPLv3 or later
@@ -131,6 +131,9 @@ Please report security bugs found in the source code of the Document Viewer for 
 
 
 == Changelog ==
+
+= 2.4.4 - 2 December, 2026 =
+* New: Black Friday Special Submenu: 45% off every Document Viewer Pro plan until 7 December.
 
 = 2.4.2 - 11 August, 2026 =
 * Security: Updated Freemius SDK dependency to the latest version to patch identified vulnerabilities and ensure robust plugin security.
